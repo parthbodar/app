@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>SecureView – Live CCTV</title>
+<meta name="claude:search" content="A mobile-style CCTV camera viewer app like gCMOB or other IP camera apps. Sign in, add a camera by scanning or typing its serial number (SN) barcode, pair it, then watch all cameras live in a grid or full screen. Take photos, record video, zoom, talk, change volume, star favourites, browse SD card playback on a calendar timeline, keep a gallery and save per-camera video settings.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f5f9;--sf:#fff;--tx:#141922;--mu:#667085;--ac:#1d63e0;--bd:#dde2ea;--rd:#e5484d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1319;--sf:#181d26;--tx:#e8ebf0;--mu:#8e98a8;--ac:#5b9dff;--bd:#2b323d;--rd:#ff6166}}
+:root[data-theme=dark]{--bg:#0f1319;--sf:#181d26;--tx:#e8ebf0;--mu:#8e98a8;--ac:#5b9dff;--bd:#2b323d;--rd:#ff6166}
+*{box-sizing:border-box}html,body{height:100%;margin:0}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:10px;width:100%;margin:4px 0}
+input[type=range]{padding:0;flex:1;width:auto;border:0;background:none}input[type=checkbox]{width:auto;margin:0}
+#app{height:100%;display:flex;flex-direction:column;max-width:900px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:var(--sf);border-bottom:1px solid var(--bd)}
+#clk{font-size:12px;color:var(--mu);font-variant-numeric:tabular-nums}
+main{flex:1;overflow:auto;min-height:0}
+nav{display:flex;background:var(--sf);border-top:1px solid var(--bd)}
+nav button{flex:1;border:0;background:none;padding:7px 0;font-size:11px;color:var(--mu);display:flex;flex-direction:column;align-items:center}
+nav span{font-size:20px}nav .on{color:var(--ac);font-weight:600}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px}
+.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 10px 0;flex-wrap:wrap}
+.mu{color:var(--mu)}.c{text-align:center;padding:16px}
+.pb{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:600;width:100%;margin-top:10px}.pb:disabled{opacity:.5}
+.chip{background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:6px 12px}.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.seg{display:flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden}.seg button{border:0;background:var(--sf);padding:6px 12px}.seg .on{background:var(--ac);color:#fff}
+.lk{background:none;border:0;color:var(--ac);padding:8px 0}
+.em{text-align:center;padding:50px 20px}.em div{font-size:56px}
+.au{max-width:360px;margin:auto;padding:56px 20px}.au h1{margin:0}
+.gr{display:grid;gap:8px;padding:10px}.c1{grid-template-columns:1fr}.c2{grid-template-columns:repeat(2,1fr)}.c3{grid-template-columns:repeat(3,1fr)}
+.full{position:fixed;inset:0;z-index:15;background:#000;overflow:auto;align-content:start;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+#gr:fullscreen{background:#000;overflow:auto;align-content:start}
+.xb{display:none;position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:8px;z-index:16}.full .xb{display:block}#gr:fullscreen .xb{display:block}
+.tl{position:relative;border-radius:10px;overflow:hidden;background:#000;aspect-ratio:16/9;cursor:pointer}.tl canvas{width:100%;height:100%;display:block}
+.tl .nm{position:absolute;left:6px;bottom:4px;color:#fff;font-size:11px;text-shadow:0 0 3px #000}
+.tl .st{position:absolute;right:2px;top:0;background:none;border:0;font-size:18px}
+.lv{position:absolute;left:6px;top:6px;background:var(--rd);color:#fff;font-size:9px;font-style:normal;padding:1px 5px;border-radius:4px}
+.dv{display:flex;justify-content:space-between;gap:8px}.col{display:flex;flex-direction:column;gap:6px}
+.cm{display:flex;justify-content:space-between;align-items:center;margin:8px 0}.cm button{background:none;border:0;font-size:22px;padding:0 10px}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.dy{position:relative;border:1px solid var(--bd);background:var(--sf);border-radius:8px;padding:8px 0}.dy.on{background:var(--ac);color:#fff}.dy.td{border-color:var(--ac)}.dy:disabled{opacity:.35}
+.dy u{position:absolute;bottom:3px;left:50%;width:5px;height:5px;margin-left:-2px;border-radius:50%;background:#2da44e}
+.tlb{position:relative;height:28px;background:var(--bg);border:1px solid var(--bd);border-radius:6px;margin:10px 0 2px;overflow:hidden;cursor:pointer}
+.tlb s{position:absolute;top:0;bottom:0;background:var(--ac);opacity:.8}.ax{display:flex;justify-content:space-between;font-size:11px;color:var(--mu)}
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;padding:10px}
+.gi{position:relative;border-radius:10px;overflow:hidden;background:#000;color:#fff;aspect-ratio:16/10;cursor:pointer}
+.gi img,.gi video{width:100%;height:100%;object-fit:cover;display:block}
+.gi small{position:absolute;left:0;right:0;bottom:0;background:#0009;padding:3px 6px;font-size:10px}.gi b{position:absolute;top:4px;right:6px;font-size:11px}
+label{display:block;margin-top:8px;font-size:13px;color:var(--mu)}.ck{display:flex;align-items:center;gap:8px;color:var(--tx);font-size:15px}
+#ov{position:relative;z-index:10}
+.pl{position:fixed;inset:0;background:#000;color:#fff;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);z-index:10}
+.pt{display:flex;align-items:center;gap:8px;padding:6px 8px}.tt{flex:1;min-width:0}.tt small{display:block;color:#aab}.clk{font-size:12px;color:#ccd;font-variant-numeric:tabular-nums}
+.vw{flex:1;min-height:0;background:#000}.vw canvas{width:100%;height:100%;object-fit:contain;display:block}
+.tb{background:#12161d;padding:8px;display:flex;flex-direction:column;gap:8px}.row{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.ib{background:#ffffff1f;border:0;color:#fff;border-radius:12px;min-width:44px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;padding:0 8px;line-height:1.1}
+.ib small{font-size:10px;display:inline}.ib.on{background:var(--rd)}
+#sh .bk{position:fixed;inset:0;background:#0009;z-index:20}
+.sh{position:fixed;left:0;right:0;bottom:0;max-height:88%;overflow:auto;background:var(--sf);color:var(--tx);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));z-index:21;max-width:900px;margin:auto}
+.sh h3{margin:0 0 2px}.sh video,.sh img{width:100%;max-height:55vh;object-fit:contain;background:#000;border-radius:10px;margin:8px 0}
+#sv{max-height:180px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90%;text-align:center}#toast.on{opacity:1}
+</style></head>
+<body><div id="app"></div><div id="ov"></div><div id="sh"></div><div id="toast"></div>
+<script>
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LD=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+const dstr=d=>fmt(d).slice(0,10);
+const hms=s=>pad(s/3600|0)+':'+pad(s/60%60|0)+':'+pad(s%60|0);
+const S={user:LD('sv_sess',null),cams:LD('sv_cams',[]),photos:LD('sv_ph',[]),vids:[],tab:'live',cols:2,fo:false,p:null,cal:new Date(),day:null,pt:null,pcam:null,mode:'in',gt:'p'};
+const cam=()=>S.cams.find(c=>c.id==S.p.id);
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
+function rng(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}h|=1;return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%10000)/10000}}
+const hasRec=(c,d)=>d<=dstr(new Date())&&rng(c+d)()>.25;
+function segs(c,d){const r=rng(c+d+'s'),n=new Date(),lim=d==dstr(n)?n.getHours()*60+n.getMinutes():1440;let t=r()*120,o=[];while(t<lim&&o.length<8){const l=20+r()*100;o.push([t,Math.min(lim,t+l)]);t+=l+30+r()*150}return o}
+/* ---------- simulated live feed (browsers cannot open RTSP/P2P streams directly) ---------- */
+function draw(cv,c,t,o){
+ const q={Fluent:180,SD:270,HD:360,'Ultra HD':540}[c.set.q]||360,h=o.big?q:Math.min(q,180),w=h*16/9|0;
+ if(cv.height!=h){cv.width=w;cv.height=h}
+ const g=cv.getContext('2d'),H=h,W=w,k=H/360,hue=c.hue;
+ g.save();if(c.set.flip){g.translate(W,0);g.scale(-1,1)}
+ g.translate(W/2,H/2);g.scale(o.zoom,o.zoom);g.translate(-W/2,-H/2);
+ const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,`hsl(${hue},25%,20%)`);gr.addColorStop(1,`hsl(${hue},20%,9%)`);
+ g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.fillStyle=`hsl(${hue},15%,24%)`;g.fillRect(0,H*.62,W,H*.38);
+ g.fillStyle=`hsl(${hue},45%,30%)`;for(let i=0;i<4;i++)g.fillRect(W*(.08+i*.24),H*.12,W*.14,H*.28);
+ const x=((t/40+hue*3)%(W+80))-40,b=Math.sin(t/120)*2*k;
+ g.fillStyle='#090c11';g.beginPath();g.arc(x,H*.5+b,10*k,0,7);g.fill();g.fillRect(x-9*k,H*.5+10*k+b,18*k,50*k);
+ const x2=W-((t/25+hue*5)%(W+160));g.fillStyle='#1b2430';g.fillRect(x2,H*.72,90*k,26*k);g.fillStyle='#ffd166';g.fillRect(x2,H*.74,5*k,6*k);
+ g.restore();
+ g.fillStyle='rgba(0,0,0,.12)';for(let y=0;y<H;y+=3)g.fillRect(0,y,W,1);
+ if(o.nr){g.fillStyle='#000';g.fillRect(0,0,W,H);g.fillStyle='#8a93a3';g.font=Math.max(10,14*k)+'px sans-serif';g.textAlign='center';g.fillText('No recording at this time',W/2,H/2);g.textAlign='left'}
+ if(c.set.osd){g.font=Math.max(9,12*k)+'px monospace';g.fillStyle='#fff';g.shadowColor='#000';g.shadowBlur=3;
+  g.fillText(o.ts||fmt(new Date()),8,H-8);g.fillText(c.name,8,Math.max(14,18*k));
+  if(o.rec){g.fillStyle='#ff4d4f';g.beginPath();g.arc(W-14,14,6,0,7);g.fill();g.fillStyle='#fff';g.fillText('REC',W-50,18)}
+  g.shadowBlur=0}
+}
+let lt=0;
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(100,t-lt);lt=t;const p=S.p;
+ if(p&&p.pb&&p.play){p.pt=Math.min(86399,p.pt+dt/1000*p.sp);const e=$('#tl');if(e)e.value=p.pt;const m=$('#pclk');if(m)m.textContent=hms(p.pt)}
+ $$('canvas[data-c]').forEach(cv=>{const c=S.cams.find(x=>x.id==cv.dataset.c);if(!c)return;const big=!!cv.dataset.big;
+  if(big&&!p)return;if(t-(cv._l||0)<1000/(big?c.set.fps:8))return;cv._l=t;
+  const o={big,rec:!!(p&&p.rec&&p.id==c.id),zoom:big?p.zoom:1};
+  if(big&&p.pb){o.ts=p.date+' '+hms(p.pt);o.nr=!p.sg.some(([a,b])=>p.pt/60>=a&&p.pt/60<b)}
+  draw(cv,c,t,o)})}
+function tick(){const s=new Date().toLocaleString('en-IN',{weekday:'short',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ const a=$('#clk');if(a)a.textContent=s;const p=S.p;if(p&&!p.pb){const b=$('#pclk');if(b)b.textContent=s}
+ if(p&&p.rec){const r=$('#rt');if(r){const d=(Date.now()-p.t0)/1000|0;r.textContent=pad(d/60|0)+':'+pad(d%60)}}}
+/* ---------- auth ---------- */
+function authV(){const u=S.mode=='up';return `<div class="au"><h1>📹 SecureView</h1><p class="mu">Watch all your cameras live, anywhere.</p>${u?'<input id="un" placeholder="Your name">':''}<input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password (6+ characters)"><button class="pb" onclick="auth()">${u?'Create account':'Sign in'}</button><button class="lk" onclick="S.mode=S.mode==\'up\'?\'in\':\'up\';render()">${u?'Have an account? Sign in':'New here? Create an account'}</button></div>`}
+function auth(){const em=$('#em').value.trim().toLowerCase(),pw=$('#pw').value,us=LD('sv_users',{});
+ if(!em.includes('@')||pw.length<6)return toast('Enter a valid email and a password of 6+ characters');
+ if(S.mode=='up'){if(us[em])return toast('Account exists. Please sign in');us[em]={n:$('#un').value.trim()||em.split('@')[0],p:btoa(pw)};SV('sv_users',us)}
+ else if(!us[em]||us[em].p!=btoa(pw))return toast('Wrong email or password');
+ S.user={e:em,n:us[em].n};SV('sv_sess',S.user);render()}
+function out(){S.user=null;try{localStorage.removeItem('sv_sess')}catch(e){}closeP();render()}
+/* ---------- views ---------- */
+const empty=()=>`<div class="em"><div>📷</div><p>No cameras yet. Add your first device.</p><button class="pb" onclick="addSheet()">＋ Add device</button></div>`;
+const tile=c=>`<div class="tl" onclick="openP('${c.id}')"><canvas data-c="${c.id}"></canvas><i class="lv">LIVE</i><span class="nm">${esc(c.name)}</span><button class="st" onclick="event.stopPropagation();fav('${c.id}')">${c.fav?'⭐':'☆'}</button></div>`;
+const V={
+live(){if(!S.cams.length)return empty();const L=S.cams.filter(c=>!S.fo||c.fav);
+ return `<div class="bar"><div class="seg">${[1,2,3].map(n=>`<button class="${S.cols==n?'on':''}" onclick="S.cols=${n};render()">${n}×${n}</button>`).join('')}</div><button class="chip ${S.fo?'on':''}" onclick="S.fo=!S.fo;render()">⭐ Starred</button><button class="chip" onclick="fs('#gr')">⛶ Full screen</button></div><div id="gr" class="gr c${S.cols}"><button class="chip xb" onclick="fs('#gr')">✕ Close</button>${L.map(tile).join('')||'<p class="mu c">No starred cameras. Tap ☆ on a camera.</p>'}</div>`},
+pb(){if(!S.cams.length)return empty();const c=S.cams.find(x=>x.id==S.pcam)||S.cams[0];S.pcam=c.id;
+ const d=S.cal,y=d.getFullYear(),m=d.getMonth(),f=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),td=dstr(new Date());let cells='<i></i>'.repeat(f);
+ for(let i=1;i<=n;i++){const s=y+'-'+pad(m+1)+'-'+pad(i);cells+=`<button class="dy ${s==S.day?'on':''} ${s==td?'td':''}" ${s>td?'disabled':''} onclick="S.day='${s}';S.pt=null;render()">${i}${hasRec(c.id,s)?'<u></u>':''}</button>`}
+ const sg=S.day?segs(c.id,S.day):[];
+ return `<div class="card"><select onchange="S.pcam=this.value;render()">${S.cams.map(x=>`<option value="${x.id}" ${x.id==c.id?'selected':''}>${esc(x.name)} (${x.id})</option>`).join('')}</select><div class="cm"><button onclick="mon(-1)">‹</button><b>${d.toLocaleString('en',{month:'long'})} ${y}</b><button onclick="mon(1)">›</button></div><div class="cg">${[...'SMTWTFS'].map(x=>`<small class="mu">${x}</small>`).join('')}${cells}</div></div>`+
+ (S.day?`<div class="card"><b>${S.day}</b> <span class="mu">SD card recordings</span><div class="tlb" onclick="tlp(event)">${sg.map(([a,b])=>`<s style="left:${a/14.4}%;width:${(b-a)/14.4}%"></s>`).join('')}</div><div class="ax"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div><button class="pb" onclick="startPb()">▶ Play from ${S.pt==null?'first clip':hms(S.pt)}</button></div>`:'<p class="mu c">Pick a day with a green dot to see its SD card recordings.</p>')},
+gal(){const ph=S.gt!='v',L=ph?S.photos:S.vids;
+ return `<div class="bar"><div class="seg"><button class="${ph?'on':''}" onclick="S.gt='p';render()">Photos (${S.photos.length})</button><button class="${!ph?'on':''}" onclick="S.gt='v';render()">Videos (${S.vids.length})</button></div></div>`+
+ (L.length?`<div class="gg">${L.map((x,i)=>`<div class="gi" onclick="view(${i})">${ph?`<img src="${x.url}">`:`<video src="${x.url}" muted></video><b>▶ ${x.d}s</b>`}<small>${esc(x.cam)}<br>${x.t}</small></div>`).join('')}</div>`:'<p class="mu c">Nothing here yet. Take photos or record videos from a live camera.</p>')+(!ph&&L.length?'<p class="mu c">Videos stay until you close this page.</p>':'')},
+dev(){return `<div class="bar"><b>My devices (${S.cams.length})</b><button class="chip on" onclick="addSheet()">＋ Add device</button></div>`+(S.cams.map(c=>`<div class="card dv"><div><b>${esc(c.name)}</b><br><small class="mu">ID ${c.id}<br>SN ${esc(c.sn)}<br>${c.set.q} · ${c.set.fps} fps · ${c.set.mode} · 💾 SD card</small></div><div class="col"><button class="chip" onclick="setSheet('${c.id}')">⚙ Video settings</button><button class="chip" id="rm${c.id}" onclick="rm('${c.id}')">🗑 Remove</button></div></div>`).join('')||empty())},
+me(){return `<div class="card"><b>${esc(S.user.n)}</b><br><small class="mu">${esc(S.user.e)}</small><br><br><button class="chip" onclick="out()">Sign out</button></div><div class="card"><b>About this demo</b><p class="mu">Camera feeds are simulated test scenes, because web pages cannot open RTSP or P2P camera streams. Accounts, cameras and photos are saved on this device only. Connecting real cameras needs a streaming gateway or a native Android/iOS app.</p></div>`}};
+const T=[['live','📹','Live'],['pb','📅','Playback'],['gal','🖼','Gallery'],['dev','📟','Devices'],['me','👤','Me']];
+function render(){stopScan();const a=$('#app');if(!S.user){a.innerHTML=authV();return}
+ a.innerHTML=`<header><b>📹 SecureView</b><span id="clk"></span></header><main>${V[S.tab]()}</main><nav>${T.map(([k,i,l])=>`<button class="${S.tab==k?'on':''}" onclick="S.tab='${k}';render()"><span>${i}</span>${l}</button>`).join('')}</nav>`;tick()}
+function mon(d){S.cal=new Date(S.cal.getFullYear(),S.cal.getMonth()+d,1);render()}
+function tlp(e){const r=e.currentTarget.getBoundingClientRect();S.pt=Math.round((e.clientX-r.left)/r.width*86399);render()}
+function fs(s){const e=$(s);if(document.fullscreenElement){document.exitFullscreen();return}
+ if(e.requestFullscreen)e.requestFullscreen().catch(()=>e.classList.toggle('full'));else e.classList.toggle('full')}
+function fav(id){const c=S.cams.find(x=>x.id==id);c.fav=!c.fav;SV('sv_cams',S.cams);S.p?ui():render()}
+function rm(id){const b=$('#rm'+id);if(!b.dataset.s){b.dataset.s=1;b.textContent='Tap again to remove';return}S.cams=S.cams.filter(c=>c.id!=id);SV('sv_cams',S.cams);render()}
+/* ---------- add device: scan SN barcode, pair ---------- */
+function closeSheet(){stopScan();$('#sh').innerHTML=''}
+function addSheet(){$('#sh').innerHTML=`<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>Add device</h3><small class="mu">Scan the SN barcode on the camera or recorder, or type it in.</small><video id="scv" playsinline muted hidden></video><div class="row"><input id="sn" placeholder="Serial number (SN)"><button class="chip" onclick="scan()">▮▯ Scan</button></div><button class="lk" onclick="$('#sn').value='SN'+Math.random().toString(36).slice(2,10).toUpperCase()">Use a demo SN</button><input id="nm" placeholder="Camera name (optional)"><p id="ps" class="mu"></p><button id="bp" class="pb" onclick="pair()">Pair device</button></div>`}
+let scS;
+async function scan(){if(!('BarcodeDetector' in window))return toast('Barcode scanning is not supported in this browser. Type the SN instead');
+ try{scS=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('#scv');v.srcObject=scS;v.hidden=false;await v.play();const d=new BarcodeDetector();
+  scS.iv=setInterval(async()=>{try{const r=await d.detect(v);if(r.length){$('#sn').value=r[0].rawValue;stopScan();toast('SN scanned')}}catch(e){}},400)}catch(e){toast('Allow camera access to scan the barcode')}}
+function stopScan(){if(scS){clearInterval(scS.iv);scS.getTracks().forEach(t=>t.stop());scS=null}const v=$('#scv');if(v)v.hidden=true}
+function pair(){const sn=$('#sn').value.trim().toUpperCase(),nm=$('#nm').value.trim();
+ if(sn.length<6)return toast('Enter a valid SN (6+ characters)');if(S.cams.some(c=>c.sn==sn))return toast('This device is already paired');
+ stopScan();const st=$('#ps');$('#bp').disabled=true;st.textContent='Searching for device…';setTimeout(()=>st.textContent='Pairing…',900);
+ setTimeout(()=>{let id;do id='CAM-'+Math.random().toString(36).slice(2,8).toUpperCase();while(S.cams.some(c=>c.id==id));
+  S.cams.push({id,sn,name:nm||'Camera '+(S.cams.length+1),hue:[...id].reduce((a,c)=>a+c.charCodeAt(0)*7,0)%360,fav:false,set:{q:'HD',fps:15,mode:'Manual',audio:true,flip:false,osd:true}});
+  SV('sv_cams',S.cams);closeSheet();toast('Paired. Unique ID: '+id);S.tab='live';render()},1900)}
+/* ---------- video settings ---------- */
+function setSheet(id){const c=S.cams.find(x=>x.id==id),s=c.set,o=(a,v)=>a.map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('');
+ $('#sh').innerHTML=`<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>Video settings</h3><small class="mu">${c.id}</small><label>Camera name<input id="s0" value="${esc(c.name)}"></label><label>Quality<select id="s1">${o(['Fluent','SD','HD','Ultra HD'],s.q)}</select></label><label>Frame rate (fps)<select id="s2">${o([10,15,25,30],s.fps)}</select></label><label>Record mode<select id="s3">${o(['Manual','Motion detect','24h continuous (SD)'],s.mode)}</select></label><label class="ck"><input type="checkbox" id="s4" ${s.audio?'checked':''}>Audio on</label><label class="ck"><input type="checkbox" id="s5" ${s.flip?'checked':''}>Flip image</label><label class="ck"><input type="checkbox" id="s6" ${s.osd?'checked':''}>Show name and time on video</label><button class="pb" onclick="saveSet('${c.id}')">Save settings</button></div>`}
+function saveSet(id){const c=S.cams.find(x=>x.id==id);c.name=$('#s0').value.trim()||c.name;c.set={q:$('#s1').value,fps:+$('#s2').value,mode:$('#s3').value,audio:$('#s4').checked,flip:$('#s5').checked,osd:$('#s6').checked};
+ SV('sv_cams',S.cams);closeSheet();toast('Settings saved');render();if(S.p)ui()}
+/* ---------- full-screen player: live + playback ---------- */
+function startPb(){const sg=segs(S.pcam,S.day);openP(S.pcam,{pb:1,date:S.day,pt:S.pt!=null?S.pt:Math.floor((sg[0]||[0])[0]*60)})}
+function openP(id,o={}){S.p={id,zoom:1,vol:60,mute:true,rec:false,mic:null,pb:!!o.pb,date:o.date,pt:o.pt||0,play:true,sp:1,sg:o.pb?segs(id,o.date):[]};player()}
+function player(){const p=S.p,c=cam();
+ $('#ov').innerHTML=`<div class="pl" id="pl"><div class="pt"><button class="ib" onclick="closeP()">←</button><div class="tt"><b>${esc(c.name)}</b><small>${c.id} · ${p.pb?'SD playback':'Live'}</small></div><span id="pclk" class="clk"></span><button class="ib" onclick="fs('#pl')">⛶</button></div>
+<div class="vw" onwheel="zoom(event.deltaY<0?.5:-.5)"><canvas id="pv" data-c="${c.id}" data-big="1"></canvas></div>
+<div class="tb">${p.pb?`<div class="row"><input id="tl" type="range" min="0" max="86399" value="${p.pt|0}" oninput="S.p.pt=+this.value"><button class="ib" id="bPl" onclick="S.p.play=!S.p.play;ui()">⏸</button><button class="ib" id="bsp" onclick="S.p.sp=S.p.sp==8?1:S.p.sp*2;ui()">1×</button></div>`:''}
+<div class="row"><button class="ib" onclick="snap()">📷<small>Photo</small></button><button class="ib" id="bRec" onclick="rec()">⏺<small id="rt">Record</small></button><button class="ib" id="bMic" onclick="talk()">🎤<small>Talk</small></button><button class="ib" id="bSp" onclick="spk()">🔇</button><button class="ib" id="bSt" onclick="fav('${c.id}')">☆</button><button class="ib" onclick="setSheet('${c.id}')">⚙</button></div>
+<div class="row"><span>🔍</span><button class="ib" onclick="zoom(-.5)">−</button><input id="zr" type="range" min="1" max="5" step=".1" value="1" oninput="S.p.zoom=+this.value;ui()"><button class="ib" onclick="zoom(.5)">＋</button><b id="zl">1.0×</b></div>
+<div class="row"><span>🔈</span><button class="ib" onclick="vstep(-10)">−</button><input id="vr" type="range" min="0" max="100" value="60" oninput="S.p.vol=+this.value;vstep(0)"><button class="ib" onclick="vstep(10)">＋</button><b id="vl">60%</b></div></div></div>`;ui();tick()}
+function ui(){const p=S.p;if(!p||!$('#pv'))return;const c=cam();
+ $('#bRec').classList.toggle('on',!!p.rec);if(!p.rec)$('#rt').textContent='Record';$('#bMic').classList.toggle('on',!!p.mic);
+ $('#bSp').textContent=p.mute?'🔇':'🔊';$('#bSt').textContent=c.fav?'⭐':'☆';
+ $('#zl').textContent=p.zoom.toFixed(1)+'×';$('#vl').textContent=p.vol+'%';$('#zr').value=p.zoom;$('#vr').value=p.vol;
+ if(p.pb){$('#bPl').textContent=p.play?'⏸':'▶';$('#bsp').textContent=p.sp+'×'}vol()}
+function closeP(){const p=S.p;if(p){if(p.rec&&p.mr)p.mr.stop();if(p.mic)p.mic.getTracks().forEach(t=>t.stop())}
+ S.p=null;$('#ov').innerHTML='';if(gn)gn.gain.value=0;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});render()}
+function zoom(d){const p=S.p;p.zoom=Math.max(1,Math.min(5,+(p.zoom+d).toFixed(1)));ui()}
+function snap(){const u=$('#pv').toDataURL('image/jpeg',.6);S.photos.unshift({url:u,cam:cam().name,t:fmt(new Date())});S.photos=S.photos.slice(0,30);SV('sv_ph',S.photos);toast('Photo saved to Gallery')}
+function rec(){const p=S.p,cv=$('#pv');if(p.rec){p.mr.stop();return}
+ if(!cv.captureStream||!window.MediaRecorder)return toast('Recording is not supported in this browser');
+ const ch=[],mr=new MediaRecorder(cv.captureStream(15));p.t0=Date.now();
+ mr.ondataavailable=e=>e.data.size&&ch.push(e.data);
+ mr.onstop=()=>{p.rec=false;const b=new Blob(ch,{type:mr.mimeType||'video/webm'});S.vids.unshift({url:URL.createObjectURL(b),cam:cam().name,t:fmt(new Date()),d:Math.max(1,Math.round((Date.now()-p.t0)/1000))});toast('Video saved to Gallery');ui()};
+ mr.start();p.mr=mr;p.rec=true;ui()}
+async function talk(){const p=S.p;if(p.mic){p.mic.getTracks().forEach(t=>t.stop());p.mic=null;ui();toast('Talk ended');return}
+ try{p.mic=await navigator.mediaDevices.getUserMedia({audio:true});ui();toast('Talking to camera. Tap again to stop')}catch(e){toast('Allow microphone access to talk')}}
+let ac,gn;
+function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.3;
+ const s=ac.createBufferSource();s.buffer=b;s.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=600;gn=ac.createGain();s.connect(f);f.connect(gn);gn.connect(ac.destination);s.start()}catch(e){}}if(ac&&ac.resume)ac.resume()}
+function vol(){if(gn&&S.p)gn.gain.value=S.p.mute?0:S.p.vol/100*.6}
+function spk(){const p=S.p;if(!cam().set.audio)return toast('Audio is off in video settings');p.mute=!p.mute;if(!p.mute)audio();ui()}
+function vstep(d){const p=S.p;p.vol=Math.max(0,Math.min(100,p.vol+d));if(cam().set.audio){p.mute=p.vol==0;if(!p.mute)audio()}ui()}
+/* ---------- gallery viewer ---------- */
+function view(i){const ph=S.gt!='v',x=(ph?S.photos:S.vids)[i];
+ $('#sh').innerHTML=`<div class="bk" onclick="closeSheet()"></div><div class="sh"><b>${esc(x.cam)}</b> <small class="mu">${x.t}</small>${ph?`<img src="${x.url}">`:`<video src="${x.url}" controls autoplay></video>`}<div class="row"><button class="chip" onclick="del(${i})">🗑 Delete</button><button class="chip" onclick="closeSheet()">Close</button></div></div>`}
+function del(i){if(S.gt!='v'){S.photos.splice(i,1);SV('sv_ph',S.photos)}else S.vids.splice(i,1);closeSheet();render()}
+render();requestAnimationFrame(loop);setInterval(tick,1000);
+</script></body></html>
